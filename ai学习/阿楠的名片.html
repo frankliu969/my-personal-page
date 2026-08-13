@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>阿楠的名片 · 睡莲印象</title>
+    <svg width="0" height="0" style="position:absolute">
+        <defs>
+            <filter id="oilPaintBrush">
+                <feTurbulence type="fractalNoise" baseFrequency="0.02 0.04" numOctaves="2" seed="3" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+            <filter id="canvasGrain">
+                <feTurbulence type="fractalNoise" baseFrequency="1.5" numOctaves="2" seed="12" result="noise"/>
+                <feColorMatrix in="noise" type="matrix"
+                    values="0 0 0 0 0.2
+                            0 0 0 0 0.15
+                            0 0 0 0 0.25
+                            0 0 0 0.08 0" result="coloredNoise"/>
+                <feBlend in="SourceGraphic" in2="coloredNoise" mode="multiply"/>
+            </filter>
+            <filter id="portraitVignette">
+                <feGaussianBlur stdDeviation="0.4" result="blur"/>
+                <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+            </filter>
+        </defs>
+    </svg>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* ========== 莫奈睡莲 · 日间 ========== */
+        :root {
+            --lily-deep: #1f4d3f;
+            --lily-dark: #2d6b58;
+            --lily-mid: #3a8a70;
+            --lily-light: #5aab8c;
+            --lily-pale: #8fc9ad;
+
+            --water-deep: #2a4e78;
+            --water-mid: #4a7dab;
+            --water-light: #6fa5cf;
+            --water-pale: #9cc4e0;
+
+            --petal-violet: #6a4e96;
+            --petal-lilac: #9279bd;
+            --petal-rose: #b8678a;
+            --petal-pink: #d998b0;
+            --petal-blush: #eebfd0;
+
+            --sun-gold: #d9a23c;
+            --sun-apricot: #e0b066;
+            --sun-peach: #e8c18a;
+
+            --canvas-bg: #f0ead8;
+            --canvas-warm: #faeed6;
+            --ink-dark: #1e2a22;
+            --ink-mid: #42564a;
+            --ink-soft: #6a8072;
+
+            --shadow-oil-1: rgba(31, 77, 63, 0.35);
+            --shadow-oil-2: rgba(106, 78, 150, 0.25);
+            --shadow-oil-3: rgba(217, 162, 60, 0.2);
+
+            --stroke-1: rgba(58, 138, 112, 0.32);
+            --stroke-2: rgba(146, 121, 189, 0.28);
+            --stroke-3: rgba(184, 103, 138, 0.25);
+            --stroke-4: rgba(111, 165, 207, 0.3);
+            --stroke-5: rgba(255, 220, 196, 0.5);
+
+            --card-surface: rgba(240, 234, 216, 0.93);
+            --card-border: rgba(45, 107, 88, 0.35);
+            --panel-divider: rgba(146, 121, 189, 0.3);
+        }
+
+        /* ========== 莫奈睡莲 · 夜间 ========== */
+        body.dark-mode {
+            --lily-deep: #0f2a20; --lily-dark: #1a4033; --lily-mid: #255947;
+            --lily-light: #387660; --lily-pale: #8fd4b8;
+            --water-deep: #14263d; --water-mid: #264466; --water-light: #6ea0d0; --water-pale: #a0c0e2;
+            --petal-violet: #b8a4d6; --petal-lilac: #d0c0ea; --petal-rose: #e9b4c8;
+            --petal-pink: #f5c4d6; --petal-blush: #f9d6e0;
+            --sun-gold: #e0b066; --sun-apricot: #f0c18a; --sun-peach: #f6d6a8;
+            --canvas-bg: #181c18; --canvas-warm: #202620;
+            --ink-dark: #f2ecdc; --ink-mid: #d9e0d0; --ink-soft: #c0c8b8;
+            --shadow-oil-1: rgba(0,0,0,0.6); --shadow-oil-2: rgba(160,130,200,0.4); --shadow-oil-3: rgba(224,176,102,0.3);
+            --stroke-1: rgba(37,89,71,0.5); --stroke-2: rgba(160,130,200,0.45);
+            --stroke-3: rgba(180,120,150,0.42); --stroke-4: rgba(80,120,160,0.42);
+            --stroke-5: rgba(224,176,102,0.36);
+            --card-surface: rgba(24,28,24,0.94);
+            --card-border: rgba(143,212,184,0.42);
+            --panel-divider: rgba(160, 130, 200, 0.55);
+        }
+
+        html, body { width: 100%; height: 100%; overflow: hidden; }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+            background: var(--canvas-bg);
+            color: var(--ink-dark);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.7s ease, color 0.7s ease;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+            font-feature-settings: "kern" 1, "liga" 1;
+        }
+
+        /* ========== 油画背景笔触 ========== */
+        .oil-bg {
+            position: fixed; inset: 0;
+            pointer-events: none; z-index: 0; overflow: hidden;
+            filter: url(#oilPaintBrush);
+        }
+        .canvas-grain {
+            position: fixed; inset: 0;
+            pointer-events: none; z-index: 0;
+            background:
+                radial-gradient(ellipse at 20% 10%, var(--stroke-1), transparent 45%),
+                radial-gradient(ellipse at 85% 20%, var(--stroke-2), transparent 40%),
+                radial-gradient(ellipse at 75% 85%, var(--stroke-3), transparent 45%),
+                radial-gradient(ellipse at 15% 80%, var(--stroke-4), transparent 42%),
+                radial-gradient(ellipse at 50% 50%, var(--stroke-5), transparent 55%);
+            animation: canvasShift 30s ease-in-out infinite alternate;
+        }
+        @keyframes canvasShift {
+            0%   { transform: scale(1) rotate(0deg); }
+            50%  { transform: scale(1.08) rotate(1deg); }
+            100% { transform: scale(1.04) rotate(-0.5deg); }
+        }
+
+        .oil-stroke {
+            position: absolute;
+            border-radius: 45% 55% 50% 50%;
+            filter: blur(2px);
+            opacity: 0.75;
+            mix-blend-mode: multiply;
+        }
+        body.dark-mode .oil-stroke { mix-blend-mode: screen; }
+
+        .stroke-leaf-1  { width:520px; height:380px; background:radial-gradient(ellipse at 30% 40%, var(--lily-mid), var(--lily-dark) 55%, transparent 75%); top:-80px; left:-100px; transform:rotate(-15deg); animation: drift1 28s ease-in-out infinite; }
+        .stroke-leaf-2  { width:460px; height:340px; background:radial-gradient(ellipse at 65% 55%, var(--lily-light), var(--lily-mid) 50%, transparent 72%); bottom:-60px; right:-80px; transform:rotate(22deg); animation: drift2 32s ease-in-out infinite; }
+        .stroke-petal-1 { width:300px; height:220px; background:radial-gradient(ellipse at 40% 45%, var(--petal-blush), var(--petal-pink) 45%, transparent 70%); top:12%; right:12%; transform:rotate(35deg); animation: drift4 34s ease-in-out infinite; }
+        .stroke-petal-2 { width:260px; height:200px; background:radial-gradient(ellipse at 55% 60%, var(--petal-lilac), var(--petal-violet) 50%, transparent 72%); bottom:30%; left:20%; transform:rotate(-28deg); animation: drift1 30s ease-in-out infinite reverse; }
+        .stroke-water-1 { width:480px; height:160px; background:linear-gradient(100deg, transparent 5%, var(--water-light) 30%, var(--water-mid) 50%, var(--water-light) 70%, transparent 95%); top:45%; left:-60px; border-radius:50%; transform:skewX(-8deg); opacity:0.45; animation: ripple 22s ease-in-out infinite; }
+        .stroke-sun-1   { width:280px; height:280px; background:radial-gradient(circle at 50% 50%, var(--sun-peach), var(--sun-apricot) 35%, var(--sun-gold) 55%, transparent 72%); top:-40px; right:20%; opacity:0.55; animation: shimmer 24s ease-in-out infinite; }
+
+        @keyframes drift1 { 0%,100% { transform:rotate(-15deg) translate(0,0); } 50% { transform:rotate(-10deg) translate(20px, 15px); } }
+        @keyframes drift2 { 0%,100% { transform:rotate(22deg) translate(0,0); } 50% { transform:rotate(27deg) translate(-18px, 12px); } }
+        @keyframes drift4 { 0%,100% { transform:rotate(35deg) translate(0,0); } 50% { transform:rotate(30deg) translate(-20px, -12px); } }
+        @keyframes ripple { 0%,100% { transform:skewX(-8deg) scaleX(1); opacity:0.45; } 50% { transform:skewX(-4deg) scaleX(1.05); opacity:0.55; } }
+        @keyframes shimmer { 0%,100% { opacity:0.55; transform:scale(1); } 50% { opacity:0.68; transform:scale(1.06); } }
+
+        /* ========== 主卡片：双栏布局 ========== */
+        .card-container {
+            position: relative; z-index: 1;
+            width: 95%;
+            max-width: 780px;
+            max-height: 95vh;
+            padding: 10px;
+        }
+
+        .business-card {
+            background: var(--card-surface);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-radius: 22px;
+            padding: 24px;
+            box-shadow:
+                0 20px 55px var(--shadow-oil-1),
+                0 9px 24px var(--shadow-oil-2),
+                0 3px 10px var(--shadow-oil-3),
+                inset 0 1px 0 rgba(255,255,255,0.5);
+            border: 1.5px solid var(--card-border);
+            position: relative;
+            overflow: hidden;
+            filter: url(#canvasGrain);
+        }
+
+        /* 画框装饰 */
+        .card-frame::before {
+            content: '';
+            position: absolute; inset: 7px;
+            border-radius: 16px;
+            border: 1px solid var(--card-border);
+            pointer-events: none; opacity: 0.55;
+        }
+        .corner-decor {
+            position: absolute; width: 80px; height: 80px;
+            pointer-events: none; opacity: 0.8;
+        }
+        .corner-tl { top:0; left:0;
+            background: radial-gradient(circle at 15% 15%, var(--stroke-1), transparent 60%),
+                       radial-gradient(circle at 40% 40%, var(--stroke-5), transparent 55%);
+            border-top-left-radius: 22px; }
+        .corner-tr { top:0; right:0;
+            background: radial-gradient(circle at 85% 15%, var(--stroke-2), transparent 60%),
+                       radial-gradient(circle at 60% 40%, var(--stroke-3), transparent 55%);
+            border-top-right-radius: 22px; }
+        .corner-bl { bottom:0; left:0;
+            background: radial-gradient(circle at 15% 85%, var(--stroke-4), transparent 60%),
+                       radial-gradient(circle at 40% 60%, var(--stroke-1), transparent 55%);
+            border-bottom-left-radius: 22px; }
+        .corner-br { bottom:0; right:0;
+            background: radial-gradient(circle at 85% 85%, var(--stroke-3), transparent 60%),
+                       radial-gradient(circle at 60% 60%, var(--stroke-5), transparent 55%);
+            border-bottom-right-radius: 22px; }
+        .lily-strip {
+            position: absolute; top:0; left:0; right:0; height: 55px;
+            background: linear-gradient(180deg, var(--stroke-1) 0%, var(--stroke-2) 40%, transparent 100%);
+            pointer-events: none;
+            border-top-left-radius: 22px; border-top-right-radius: 22px;
+        }
+
+        /* ========== 双栏 Grid ========== */
+        .card-grid {
+            display: grid;
+            grid-template-columns: 225px 1fr;
+            gap: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 中部分隔线（睡莲渐变） */
+        .divider-col {
+            position: absolute;
+            top: 18px; bottom: 18px;
+            left: 246px;
+            width: 1.5px;
+            background: linear-gradient(180deg,
+                transparent,
+                var(--lily-mid) 15%,
+                var(--petal-lilac) 40%,
+                var(--petal-rose) 60%,
+                var(--sun-apricot) 85%,
+                transparent);
+            opacity: 0.55;
+            pointer-events: none;
+        }
+
+        /* ========== 左栏：肖像 + 身份标签 ========== */
+        .left-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            padding-top: 6px;
+        }
+
+        .portrait-wrap {
+            position: relative;
+            width: 180px;
+            height: 205px;
+            border-radius: 14px;
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow:
+                0 10px 28px var(--shadow-oil-1),
+                0 4px 12px var(--shadow-oil-2),
+                inset 0 0 0 2px rgba(255,255,255,0.25);
+        }
+
+        /* 画框边 */
+        .portrait-wrap::after {
+            content: '';
+            position: absolute; inset: 4px;
+            border-radius: 10px;
+            border: 1.5px solid var(--card-border);
+            pointer-events: none;
+            z-index: 3;
+        }
+        /* 暗角渐晕 */
+        .portrait-vignette {
+            position: absolute; inset: 0;
+            z-index: 2;
+            background:
+                radial-gradient(ellipse at 50% 40%, transparent 52%, rgba(0,0,0,0.12) 100%),
+                linear-gradient(180deg, rgba(255,230,200,0.12), transparent 45%);
+            pointer-events: none;
+        }
+        .portrait-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            filter: saturate(1.05) contrast(1.02);
+        }
+
+        /* 画框下签名 */
+        .signature {
+            font-family: 'KaiTi', 'STKaiti', 'PingFang SC', serif;
+            font-size: 16px;
+            color: var(--petal-violet);
+            letter-spacing: 3.5px;
+            margin-top: -2px;
+            padding: 3px 10px;
+            background: linear-gradient(90deg, transparent, var(--stroke-5), transparent);
+            border-radius: 20px;
+        }
+        body.dark-mode .signature { color: var(--petal-blush); }
+
+        /* 左栏基本信息卡 */
+        .info-card {
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 12px;
+            background:
+                radial-gradient(ellipse at 20% 0%, var(--stroke-2), transparent 55%),
+                radial-gradient(ellipse at 100% 100%, var(--stroke-4), transparent 55%),
+                linear-gradient(135deg, var(--canvas-warm), transparent);
+            border: 1px solid var(--card-border);
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13.2px;
+            color: var(--ink-mid);
+        }
+        .info-row .ico { flex-shrink: 0; font-size: 15px; width: 18px; text-align: center; }
+        .info-row .lab { color: var(--petal-violet); font-weight: 600; min-width: 34px; }
+        body.dark-mode .info-row .lab { color: var(--petal-pink); }
+        .info-row .val {
+            color: var(--ink-dark);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .tag-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 4px;
+        }
+        .mini-tag {
+            font-size: 11.8px;
+            padding: 4.5px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        /* 与兴趣标签一致的淡色调 */
+        .mini-tag:nth-child(1) { background: linear-gradient(135deg, rgba(143,201,173,0.20), rgba(90,171,140,0.12)), var(--card-surface); color: var(--lily-dark); border: 1px solid rgba(58,138,112,0.24); }
+        .mini-tag:nth-child(2) { background: linear-gradient(135deg, rgba(156,196,224,0.20), rgba(111,165,207,0.12)), var(--card-surface); color: var(--water-deep); border: 1px solid rgba(74,125,171,0.24); }
+        .mini-tag:nth-child(3) { background: linear-gradient(135deg, rgba(238,191,208,0.20), rgba(217,152,176,0.12)), var(--card-surface); color: var(--petal-violet); border: 1px solid rgba(184,103,138,0.24); }
+        .mini-tag:nth-child(4) { background: linear-gradient(135deg, rgba(232,193,138,0.20), rgba(217,162,60,0.12)), var(--card-surface); color: #7a5a20; border: 1px solid rgba(217,162,60,0.24); }
+
+        /* ========== 右栏：主内容 ========== */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            min-width: 0;
+        }
+
+        /* 姓名标题区 */
+        .name-block {
+            text-align: left;
+            padding-top: 2px;
+        }
+        .name {
+            font-size: 37px;
+            font-weight: 800;
+            background: linear-gradient(135deg,
+                var(--lily-deep) 0%,
+                var(--petal-violet) 38%,
+                var(--petal-rose) 68%,
+                var(--sun-gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 7px;
+            line-height: 1.1;
+            position: relative;
+            display: inline-block;
+        }
+        body.dark-mode .name {
+            background: linear-gradient(135deg,
+                var(--lily-pale) 0%,
+                var(--petal-lilac) 38%,
+                var(--petal-pink) 68%,
+                var(--sun-apricot) 100%);
+            -webkit-background-clip: text; background-clip: text;
+        }
+        .name-sub {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .name-sub .line {
+            flex: 1; max-width: 80px; height: 2px;
+            background: linear-gradient(90deg, var(--lily-mid), var(--petal-lilac), var(--petal-rose), transparent);
+            border-radius: 1px;
+        }
+        .name-sub .en {
+            font-size: 13.2px;
+            letter-spacing: 3.5px;
+            color: var(--ink-soft);
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-style: italic;
+        }
+
+        /* 座右铭框 */
+        .motto-box {
+            padding: 12px 16px;
+            border-radius: 12px;
+            background:
+                radial-gradient(ellipse at 0% 50%, var(--stroke-3), transparent 55%),
+                radial-gradient(ellipse at 100% 50%, var(--stroke-5), transparent 55%),
+                linear-gradient(135deg, var(--canvas-warm), transparent);
+            border-left: 3px solid var(--petal-rose);
+            border-right: 3px solid var(--sun-apricot);
+            position: relative;
+        }
+        .motto-box .q-l, .motto-box .q-r {
+            position: absolute;
+            font-size: 24px;
+            color: var(--petal-lilac);
+            font-family: 'Georgia', serif;
+            opacity: 0.6;
+            line-height: 1;
+        }
+        .motto-box .q-l { top: 4px; left: 8px; }
+        .motto-box .q-r { bottom: -2px; right: 10px; }
+        .motto-text {
+            font-family: 'KaiTi', 'STKaiti', 'PingFang SC', serif;
+            font-size: 17px;
+            font-weight: 600;
+            text-align: center;
+            letter-spacing: 2.5px;
+            color: var(--petal-violet);
+            padding: 2px 20px;
+        }
+        body.dark-mode .motto-text { color: var(--petal-blush); }
+
+        /* 通用 section 标题 */
+        .sec-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+        .sec-head .bar {
+            width: 4px; height: 15px;
+            background: linear-gradient(180deg, var(--lily-mid), var(--petal-violet));
+            border-radius: 2px;
+        }
+        .sec-head .txt {
+            font-size: 13.2px;
+            color: var(--lily-dark);
+            font-weight: 700;
+            letter-spacing: 4.5px;
+        }
+        body.dark-mode .sec-head .txt { color: var(--lily-pale); }
+        .sec-head .dot {
+            flex: 1; height: 1.5px;
+            background: linear-gradient(90deg, var(--petal-lilac), var(--petal-rose), var(--sun-apricot), transparent);
+            border-radius: 1px;
+        }
+
+        /* 简介文本 */
+        .intro-paragraph {
+            font-size: 14.3px;
+            line-height: 1.9;
+            color: var(--ink-mid);
+            letter-spacing: 0.6px;
+            text-align: justify;
+            padding: 2px 2px;
+        }
+        .intro-paragraph .hl {
+            color: var(--petal-violet); font-weight: 600;
+        }
+        .intro-paragraph .wm {
+            color: var(--sun-gold); font-weight: 600;
+        }
+        body.dark-mode .intro-paragraph .hl { color: var(--petal-pink); }
+
+        /* 爱好标签网格 */
+        .hobbies-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .hobby-tag {
+            padding: 8px 7px;
+            border-radius: 9px;
+            font-size: 12.8px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid transparent;
+            letter-spacing: 0.3px;
+        }
+        /* 莫奈淡色调：极柔和，淡彩叠画布底，不鲜艳不突兀 */
+        .hobby-tag:nth-child(1) {
+            background: linear-gradient(135deg, rgba(143,201,173,0.20), rgba(90,171,140,0.12)), var(--card-surface);
+            color: var(--lily-dark);
+            border-color: rgba(58,138,112,0.24);
+        }
+        .hobby-tag:nth-child(2) {
+            background: linear-gradient(135deg, rgba(156,196,224,0.20), rgba(111,165,207,0.12)), var(--card-surface);
+            color: var(--water-deep);
+            border-color: rgba(74,125,171,0.24);
+        }
+        .hobby-tag:nth-child(3) {
+            background: linear-gradient(135deg, rgba(238,191,208,0.20), rgba(217,152,176,0.12)), var(--card-surface);
+            color: var(--petal-violet);
+            border-color: rgba(184,103,138,0.24);
+        }
+        .hobby-tag:nth-child(4) {
+            background: linear-gradient(135deg, rgba(232,193,138,0.20), rgba(217,162,60,0.12)), var(--card-surface);
+            color: #7a5a20;
+            border-color: rgba(217,162,60,0.24);
+        }
+        body.dark-mode .hobby-tag:nth-child(4) { color: var(--sun-apricot); }
+        .hobby-tag:nth-child(5) {
+            background: linear-gradient(135deg, rgba(90,171,140,0.16), rgba(45,107,88,0.10)), var(--card-surface);
+            color: var(--lily-dark);
+            border-color: rgba(58,138,112,0.20);
+        }
+        body.dark-mode .hobby-tag:nth-child(5) { color: var(--lily-pale); }
+        .hobby-tag:nth-child(6) {
+            background: linear-gradient(135deg, rgba(146,121,189,0.18), rgba(106,78,150,0.10)), var(--card-surface);
+            color: var(--petal-violet);
+            border-color: rgba(106,78,150,0.22);
+        }
+        body.dark-mode .hobby-tag:nth-child(6) { color: var(--petal-lilac); }
+
+        /* ---------- 夜间模式：爱好前3个标签 + 全部边框背景提亮 ---------- */
+        body.dark-mode .hobby-tag:nth-child(1) { color: var(--lily-pale); }
+        body.dark-mode .hobby-tag:nth-child(2) { color: var(--water-pale); }
+        body.dark-mode .hobby-tag:nth-child(3) { color: var(--petal-lilac); }
+        body.dark-mode .hobby-tag {
+            background-image: linear-gradient(135deg, rgba(143,212,184,0.22), rgba(143,212,184,0.12)), var(--card-surface) !important;
+            border-color: rgba(143,212,184,0.35);
+        }
+        body.dark-mode .hobby-tag:nth-child(2) {
+            background-image: linear-gradient(135deg, rgba(160,192,226,0.22), rgba(110,160,208,0.12)), var(--card-surface) !important;
+            border-color: rgba(110,160,208,0.35);
+        }
+        body.dark-mode .hobby-tag:nth-child(3) {
+            background-image: linear-gradient(135deg, rgba(233,180,200,0.22), rgba(208,192,234,0.12)), var(--card-surface) !important;
+            border-color: rgba(233,180,200,0.35);
+        }
+        body.dark-mode .hobby-tag:nth-child(4) {
+            background-image: linear-gradient(135deg, rgba(240,193,138,0.22), rgba(224,176,102,0.12)), var(--card-surface) !important;
+            border-color: rgba(240,193,138,0.35);
+        }
+        body.dark-mode .hobby-tag:nth-child(5) {
+            background-image: linear-gradient(135deg, rgba(143,212,184,0.22), rgba(90,171,140,0.10)), var(--card-surface) !important;
+            border-color: rgba(143,212,184,0.35);
+        }
+        body.dark-mode .hobby-tag:nth-child(6) {
+            background-image: linear-gradient(135deg, rgba(208,192,234,0.22), rgba(184,164,214,0.10)), var(--card-surface) !important;
+            border-color: rgba(208,192,234,0.35);
+        }
+
+        /* ---------- 夜间模式：左下4个mini-tag标签 + info-val ---------- */
+        body.dark-mode .info-row .val { color: var(--ink-dark); font-weight: 500; }
+        body.dark-mode .info-row .lab { color: var(--petal-blush); font-weight: 600; }
+
+        body.dark-mode .mini-tag:nth-child(1) {
+            background: linear-gradient(135deg, rgba(143,212,184,0.26), rgba(90,171,140,0.14)), var(--card-surface);
+            color: var(--lily-pale);
+            border-color: rgba(143,212,184,0.42);
+        }
+        body.dark-mode .mini-tag:nth-child(2) {
+            background: linear-gradient(135deg, rgba(160,192,226,0.26), rgba(110,160,208,0.14)), var(--card-surface);
+            color: var(--water-pale);
+            border-color: rgba(160,192,226,0.42);
+        }
+        body.dark-mode .mini-tag:nth-child(3) {
+            background: linear-gradient(135deg, rgba(233,180,200,0.26), rgba(208,192,234,0.14)), var(--card-surface);
+            color: var(--petal-lilac);
+            border-color: rgba(233,180,200,0.42);
+        }
+        body.dark-mode .mini-tag:nth-child(4) {
+            background: linear-gradient(135deg, rgba(240,193,138,0.26), rgba(224,176,102,0.14)), var(--card-surface);
+            color: var(--sun-peach);
+            border-color: rgba(240,193,138,0.42);
+        }
+
+        /* ---------- 夜间模式：按钮 hover 更明显 ---------- */
+        body.dark-mode .btn-primary:hover {
+            color: var(--petal-blush);
+            background: linear-gradient(135deg, rgba(233,180,200,0.34), rgba(208,192,234,0.22)), var(--card-surface);
+            border-color: rgba(249,214,224,0.55);
+        }
+        body.dark-mode .btn-secondary:hover {
+            color: var(--petal-blush);
+            background: linear-gradient(135deg, rgba(143,212,184,0.22), rgba(249,214,224,0.22)), var(--card-surface);
+            border-color: rgba(233,180,200,0.55);
+        }
+
+        /* ---------- 夜间模式：介绍文字、签名标题、Q版气泡 ---------- */
+        body.dark-mode .intro-paragraph { color: var(--ink-mid); font-weight: 450; }
+        body.dark-mode .intro-paragraph .hl { color: var(--petal-pink); font-weight: 600; }
+        body.dark-mode .sec-head .txt { color: var(--ink-dark); font-weight: 600; }
+        body.dark-mode .signature { color: var(--petal-blush); font-weight: 600; }
+        body.dark-mode .motto-text { color: var(--petal-pink); }
+        body.dark-mode .chibi-bubble-inner {
+            color: var(--ink-dark);
+            background: linear-gradient(135deg, rgba(233,180,200,0.28), rgba(208,192,234,0.20)), var(--card-surface);
+            border-color: rgba(233,180,200,0.45);
+        }
+
+        .hobby-tag:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 6px 14px var(--shadow-oil-2), 0 2px 5px var(--shadow-oil-3);
+            filter: brightness(1.08);
+        }
+        .hobby-tag .ico { font-size: 13.8px; }
+
+        /* 按钮区 */
+        .actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            padding-top: 3px;
+        }
+        .btn {
+            padding: 9px 19px;
+            border: none;
+            border-radius: 11px;
+            font-size: 13.2px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, rgba(238,191,208,0.22), rgba(206,178,214,0.16)), var(--card-surface);
+            color: var(--petal-violet);
+            border: 1px solid rgba(184,103,138,0.26);
+            box-shadow: 0 4px 12px var(--shadow-oil-3), 0 1px 4px var(--shadow-oil-4);
+        }
+        .btn-primary::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, var(--petal-blush) 0%, transparent 55%);
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        .btn-primary:hover { transform: translateY(-2px); color: var(--petal-rose); border-color: rgba(184,103,138,0.44); box-shadow: 0 8px 22px var(--shadow-oil-2), 0 3px 8px var(--shadow-oil-3); }
+        .btn-primary:hover::before { opacity: 0.28; }
+        .btn-primary > * { position: relative; z-index: 1; }
+        .btn-primary:active { transform: translateY(0); }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--canvas-warm), transparent), var(--card-surface);
+            color: var(--petal-violet);
+            border: 1.5px solid var(--petal-lilac);
+            box-shadow: 0 2px 7px var(--shadow-oil-3);
+        }
+        body.dark-mode .btn-secondary { color: var(--petal-blush); border-color: var(--petal-rose); }
+        body.dark-mode .btn-primary { color: var(--petal-blush); background: linear-gradient(135deg, rgba(238,191,208,0.18), rgba(206,178,214,0.14)), var(--card-surface); border-color: rgba(255,188,212,0.32); }
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, var(--lily-pale), var(--petal-blush));
+            box-shadow: 0 5px 14px var(--shadow-oil-2), 0 2px 6px var(--shadow-oil-3);
+        }
+
+        .btn-theme {
+            width: 40px; height: 40px; padding: 0;
+            border-radius: 50%; justify-content: center; font-size: 17px;
+            background: linear-gradient(135deg, var(--water-pale), var(--sun-peach));
+            border: 1.5px solid var(--water-mid);
+            box-shadow: 0 3px 9px var(--shadow-oil-3);
+        }
+        body.dark-mode .btn-theme {
+            background: linear-gradient(135deg, var(--petal-lilac), var(--petal-violet));
+            border-color: var(--petal-rose);
+        }
+
+        /* ========== 弹窗 ========== */
+        .modal-mask {
+            position: fixed; inset: 0;
+            background: rgba(15,20,18,0.6);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center; justify-content: center;
+            z-index: 100;
+            animation: fadeIn 0.35s ease;
+        }
+        .modal-mask.active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .modal-box {
+            background: var(--card-surface);
+            backdrop-filter: blur(20px);
+            padding: 28px 32px;
+            border-radius: 18px;
+            text-align: center;
+            max-width: 360px;
+            width: 88%;
+            box-shadow: 0 24px 60px var(--shadow-oil-1), 0 10px 26px var(--shadow-oil-2);
+            border: 1.5px solid var(--card-border);
+            animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+            filter: url(#canvasGrain);
+        }
+        .modal-box::before {
+            content: ''; position: absolute; top:0; left:0; right:0; height: 7px;
+            background: linear-gradient(90deg, var(--lily-mid), var(--petal-lilac), var(--petal-rose), var(--sun-apricot), var(--water-light), var(--lily-mid));
+        }
+        @keyframes popIn { from { transform: scale(0.8) translateY(20px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+
+        .modal-ico { font-size: 46px; margin-bottom: 10px; filter: drop-shadow(0 3px 6px var(--shadow-oil-2)); }
+        .modal-title {
+            font-size: 20px; font-weight: 700; margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--lily-deep), var(--petal-violet), var(--petal-rose));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        body.dark-mode .modal-title {
+            background: linear-gradient(135deg, var(--lily-pale), var(--petal-lilac), var(--petal-pink));
+            -webkit-background-clip: text; background-clip: text;
+        }
+        .modal-text { font-size: 14px; color: var(--ink-mid); line-height: 1.75; margin-bottom: 18px; }
+        .modal-close-btn {
+            padding: 9px 26px;
+            background: linear-gradient(135deg, var(--lily-dark), var(--petal-violet), var(--petal-rose));
+            color: white; border: none; border-radius: 10px;
+            font-size: 13px; font-weight: 600; cursor: pointer;
+            font-family: inherit; letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 14px var(--shadow-oil-2);
+        }
+        .modal-close-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px var(--shadow-oil-1); }
+
+        /* ========== Q版小阿楠（右下角可互动） ========== */
+        .chibi-wrap {
+            position: fixed; right: 22px; bottom: 22px; z-index: 50;
+            width: 96px; height: 120px; cursor: pointer; user-select: none;
+            animation: floatIdle 3.6s ease-in-out infinite;
+        }
+        .chibi-wrap:active { transform: scale(0.96); }
+        .chibi-wrap.jump { animation: chibiJump 0.52s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .chibi-wrap.shy .chibi-cheek { opacity: 1; }
+        .chibi-wrap.shy .chibi-eye-left,
+        .chibi-wrap.shy .chibi-eye-right { transform: scaleY(0.4); transform-origin: center; }
+        @keyframes floatIdle { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-6px) rotate(1deg); } }
+        @keyframes chibiJump {
+            0%   { transform: translateY(0) scale(1,1); }
+            30%  { transform: translateY(-28px) scale(0.96, 1.05); }
+            55%  { transform: translateY(0)   scale(1.08, 0.92); }
+            100% { transform: translateY(0) scale(1,1); }
+        }
+
+        /* 对话气泡 */
+        .chibi-bubble {
+            position: absolute; bottom: 108%; right: -6px;
+            min-width: 130px; max-width: 200px;
+            padding: 8px 12px;
+            background: var(--card-surface);
+            backdrop-filter: blur(10px);
+            border-radius: 14px;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 10px 28px var(--shadow-oil-1), 0 4px 10px var(--shadow-oil-2);
+            font-size: 12.5px; font-weight: 500; color: var(--ink-mid);
+            line-height: 1.6; letter-spacing: 0.4px;
+            opacity: 0; transform: translateY(12px) scale(0.9);
+            pointer-events: none;
+            transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .chibi-bubble.show { opacity: 1; transform: translateY(0) scale(1); }
+        .chibi-bubble::after {
+            content: ''; position: absolute; right: 18px; bottom: -8px;
+            border: 8px solid transparent;
+            border-top-color: var(--card-surface);
+            filter: drop-shadow(0 1px 0 var(--card-border));
+        }
+        /* 爱心/符号飘出 */
+        .chibi-pop {
+            position: absolute; font-size: 20px; pointer-events: none;
+            top: -4px; left: 50%; transform: translateX(-50%);
+            opacity: 0;
+        }
+        .chibi-pop.anim { animation: popFloat 1.1s ease-out forwards; }
+        @keyframes popFloat {
+            0%   { opacity: 0; transform: translate(-50%, 0) scale(0.6); }
+            25%  { opacity: 1; transform: translate(-50%, -24px) scale(1.1); }
+            100% { opacity: 0; transform: translate(-50%, -60px) scale(0.95); }
+        }
+
+        /* 名片内嵌Q版气泡修正：居中弹出+小三角朝下居中 */
+        .chibi-bubble-inner.show { transform: translate(-50%, 0) scale(1); }
+        .chibi-bubble-inner::after { right: auto; left: 50%; transform: translateX(-50%); }
+        @media (max-width: 720px) { .chibi-inline { width: 68px; height: 86px; } }
+        @media (max-width: 400px) { .chibi-inline { width: 60px; height: 76px; } }
+
+        /* 响应式：小屏幕缩小Q版，避免挡内容 */
+        @media (max-width: 500px) {
+            .chibi-wrap { right: 12px; bottom: 14px; width: 74px; height: 92px; }
+            .chibi-bubble { font-size: 11.5px; padding: 7px 10px; min-width: 110px; }
+        }
+        @media (max-width: 360px) {
+            .chibi-wrap { right: 8px;  bottom: 10px; width: 64px; height: 80px; }
+            .chibi-bubble { right: 0; min-width: 100px; }
+        }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 720px) {
+            .card-container { max-width: 540px; }
+            .card-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            .divider-col {
+                left: 18px; right: 18px;
+                top: 300px;
+                width: auto; height: 1.5px;
+                background: linear-gradient(90deg, transparent, var(--lily-mid), var(--petal-lilac), var(--petal-rose), var(--sun-apricot), transparent);
+            }
+            .left-panel {
+                flex-direction: row;
+                align-items: center;
+                gap: 16px;
+            }
+            .portrait-wrap { width: 140px; height: 180px; }
+            .info-card { flex: 1; }
+            .name { font-size: 30px; letter-spacing: 5px; }
+            .motto-text { font-size: 15px; }
+        }
+
+        @media (max-width: 500px) {
+            .card-container { padding: 8px; }
+            .business-card { padding: 18px; border-radius: 18px; }
+            .left-panel {
+                flex-direction: column;
+                gap: 12px;
+            }
+            .portrait-wrap { width: 150px; height: 195px; }
+            .divider-col { top: auto; position: relative; left: 0; right: 0; margin: 14px 0 4px; height: 1.5px; }
+            .name { font-size: 26px; letter-spacing: 4px; }
+            .motto-text { font-size: 14px; letter-spacing: 1.5px; }
+            .intro-paragraph { font-size: 13px; line-height: 1.8; }
+            .hobbies-grid { gap: 6px; }
+            .hobby-tag { padding: 6px 5px; font-size: 11.5px; }
+            .actions { gap: 7px; }
+            .btn { padding: 7.5px 15px; font-size: 12px; }
+            .btn-theme { width: 35px; height: 35px; font-size: 15px; }
+            .corner-decor { width: 60px; height: 60px; }
+            .lily-strip { height: 42px; }
+        }
+
+        @media (max-width: 360px) {
+            .business-card { padding: 15px 13px; }
+            .name { font-size: 23px; letter-spacing: 3px; }
+            .hobbies-grid { grid-template-columns: repeat(2, 1fr); }
+            .btn { padding: 7px 12px; font-size: 11.5px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="canvas-grain"></div>
+    <div class="oil-bg">
+        <div class="oil-stroke stroke-leaf-1"></div>
+        <div class="oil-stroke stroke-leaf-2"></div>
+        <div class="oil-stroke stroke-petal-1"></div>
+        <div class="oil-stroke stroke-petal-2"></div>
+        <div class="oil-stroke stroke-water-1"></div>
+        <div class="oil-stroke stroke-sun-1"></div>
+    </div>
+
+    <div class="card-container">
+        <div class="business-card card-frame">
+            <div class="lily-strip"></div>
+            <div class="corner-decor corner-tl"></div>
+            <div class="corner-decor corner-tr"></div>
+            <div class="corner-decor corner-bl"></div>
+            <div class="corner-decor corner-br"></div>
+
+            <div class="card-grid">
+                <div class="divider-col"></div>
+
+                <!-- ===== 左栏：肖像 + 身份 ===== -->
+                <div class="left-panel">
+                    <div class="portrait-wrap">
+                        <!-- 主头像：固定用您给的Q版戴耳机男生，内联SVG，不依赖任何外部文件 -->
+                        <svg class="portrait-img" viewBox="0 0 360 360" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-label="阿楠 · 头像">
+                            <defs>
+                                <radialGradient id="chBgN" cx="50%" cy="45%" r="72%">
+                                    <stop offset="0%" stop-color="#fff8ec"/>
+                                    <stop offset="65%" stop-color="#f7ecd6"/>
+                                    <stop offset="100%" stop-color="#d9c8a8"/>
+                                </radialGradient>
+                                <linearGradient id="chHairN" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#2e2a28"/>
+                                    <stop offset="100%" stop-color="#1a1614"/>
+                                </linearGradient>
+                                <linearGradient id="chHeadphoneN" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#9e9a96"/>
+                                    <stop offset="50%" stop-color="#78726d"/>
+                                    <stop offset="100%" stop-color="#56514d"/>
+                                </linearGradient>
+                                <linearGradient id="chHeadphoneInN" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#423e3a"/>
+                                    <stop offset="100%" stop-color="#2a2622"/>
+                                </linearGradient>
+                                <radialGradient id="chFaceN" cx="50%" cy="42%">
+                                    <stop offset="0%" stop-color="#fff1e0"/>
+                                    <stop offset="70%" stop-color="#fcdcb8"/>
+                                    <stop offset="100%" stop-color="#f0c398"/>
+                                </radialGradient>
+                                <!-- 签名渐变 -->
+                                <linearGradient id="sigGrad" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0%" stop-color="#3a2410"/>
+                                    <stop offset="50%" stop-color="#5c3050"/>
+                                    <stop offset="100%" stop-color="#7a5a20"/>
+                                </linearGradient>
+                                <linearGradient id="sealRed" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#c4282a"/>
+                                    <stop offset="100%" stop-color="#8a1610"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Q版插画 -->
+                            <rect x="0" y="0" width="360" height="360" fill="url(#chBgN)"/>
+                            <ellipse cx="60" cy="300" rx="130" ry="75" fill="rgba(255,236,210,0.5)"/>
+                            <ellipse cx="310" cy="68" rx="95" ry="62" fill="rgba(255,248,236,0.6)"/>
+                            <!-- 耳机头带 -->
+                            <path d="M 80,172 Q 80,92 180,84 Q 280,92 280,172" fill="none" stroke="url(#chHeadphoneN)" stroke-width="19" stroke-linecap="round"/>
+                            <!-- 脸 -->
+                            <circle cx="180" cy="188" r="111" fill="url(#chFaceN)" stroke="#1a1614" stroke-width="8.5" stroke-linejoin="round"/>
+                            <!-- 头发 -->
+                            <path d="M 80,170 Q 74,104 140,76 Q 178,62 198,64 Q 260,70 288,138 Q 290,150 284,154 Q 266,134 244,122 Q 212,110 180,110 Q 144,110 114,126 Q 92,140 84,162 Q 80,168 80,170 Z" fill="url(#chHairN)" stroke="#1a1614" stroke-width="6" stroke-linejoin="round"/>
+                            <!-- 左右耳罩 -->
+                            <g><ellipse cx="76" cy="182" rx="31" ry="37" fill="url(#chHeadphoneN)" stroke="#1a1614" stroke-width="7"/><ellipse cx="76" cy="182" rx="18" ry="23" fill="url(#chHeadphoneInN)"/><ellipse cx="73" cy="179" rx="6" ry="9" fill="rgba(255,255,255,0.15)"/></g>
+                            <g><ellipse cx="284" cy="182" rx="31" ry="37" fill="url(#chHeadphoneN)" stroke="#1a1614" stroke-width="7"/><ellipse cx="284" cy="182" rx="18" ry="23" fill="url(#chHeadphoneInN)"/><ellipse cx="281" cy="179" rx="6" ry="9" fill="rgba(255,255,255,0.15)"/></g>
+                            <!-- 头带高光 -->
+                            <path d="M 116,112 Q 180,94 246,114" stroke="rgba(255,255,255,0.25)" stroke-width="4" fill="none" stroke-linecap="round"/>
+                            <!-- 刘海 -->
+                            <path d="M 118,138 Q 130,110 170,108 Q 172,132 160,142 Z" fill="url(#chHairN)" stroke="#1a1614" stroke-width="4" stroke-linejoin="round"/>
+                            <path d="M 212,108 Q 248,112 260,138 Q 246,146 226,140 Q 212,134 212,108 Z" fill="url(#chHairN)" stroke="#1a1614" stroke-width="4" stroke-linejoin="round"/>
+                            <!-- 眼睛+高光 -->
+                            <circle cx="148" cy="198" r="11.8" fill="#1a1614"/>
+                            <circle cx="212" cy="198" r="11.8" fill="#1a1614"/>
+                            <circle cx="144" cy="194" r="3.9" fill="#fff8ec"/>
+                            <circle cx="208" cy="194" r="3.9" fill="#fff8ec"/>
+                            <!-- 腮红 -->
+                            <ellipse cx="122" cy="230" rx="17" ry="10.5" fill="#ff9faa" opacity="0.74"/>
+                            <ellipse cx="238" cy="230" rx="17" ry="10.5" fill="#ff9faa" opacity="0.74"/>
+                            <!-- 微笑 -->
+                            <path d="M 166,236 Q 174,246 180,242 Q 186,246 194,236" stroke="#1a1614" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                            <!-- ========== 动态手写签名 ========== -->
+                            <g transform="translate(214, 340)" opacity="0.94">
+                                <!-- 红印章 -->
+                                <g transform="translate(86, -4)">
+                                    <rect x="0" y="0" width="22" height="22" rx="2.2" ry="2.2" fill="url(#sealRed)" opacity="0.92" stroke="#6a1810" stroke-width="1"/>
+                                    <text x="11" y="16" font-family="'KaiTi','STKaiti',serif" font-size="14" fill="#fff6e8" text-anchor="middle" font-weight="700" opacity="0.96">楠</text>
+                                </g>
+                                <!-- 签名"阿" -->
+                                <path d="M -4,10 Q -2,2 6,0 Q 14,-2 14,6 Q 16,14 8,18 L 6,30 Q 14,22 18,14 M 2,2 Q 10,-4 22,-2 Q 30,4 22,10 Q 14,14 8,10"
+                                      fill="none" stroke="url(#sigGrad)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="240" stroke-dashoffset="240">
+                                    <animate attributeName="stroke-dashoffset" from="240" to="0" dur="1.6s" begin="0.2s" fill="freeze" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1"/>
+                                </path>
+                                <!-- 签名"楠" -->
+                                <path d="M 26,-6 L 26,22 Q 30,16 34,10 Q 44,0 56,2 Q 66,6 64,14 Q 60,24 48,26 Q 40,28 32,22 M 40,4 Q 46,-2 54,2 Q 60,8 54,16 M 30,26 Q 42,36 60,30"
+                                      fill="none" stroke="url(#sigGrad)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="300" stroke-dashoffset="300">
+                                    <animate attributeName="stroke-dashoffset" from="300" to="0" dur="1.9s" begin="1.4s" fill="freeze" calcMode="spline" keySplines="0.4 0 0.2 1"/>
+                                </path>
+                                <!-- 签名淡入 -->
+                                <animateTransform attributeName="transform" type="translate"
+                                    values="218,348; 214,340; 214,340" keyTimes="0;0.18;1" dur="3.6s" fill="freeze" calcMode="spline" keySplines="0.4 0 0.2 1;0 0 0 1"/>
+                                <!-- 装饰下划线 -->
+                                <path d="M -12,32 Q 4,26 22,30" fill="none" stroke="url(#sigGrad)" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="60" stroke-dashoffset="60" opacity="0.75">
+                                    <animate attributeName="stroke-dashoffset" from="60" to="0" dur="0.8s" begin="3s" fill="freeze"/>
+                                </path>
+                            </g>
+                        </svg>
+                        <div class="portrait-vignette"></div>
+                    </div>
+                    <div class="signature">—— 阿 楠 ——</div>
+
+                    <div class="info-card">
+                        <div class="info-row">
+                            <span class="ico">📖</span>
+                            <span class="lab">身份</span>
+                            <span class="val">艺术系 · 在读学生</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="ico">💭</span>
+                            <span class="lab">MBTI</span>
+                            <span class="val">I 人 · 内省观照者</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="ico">🌊</span>
+                            <span class="lab">星座</span>
+                            <span class="val">水象 · 柔软而坚定</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="ico">📍</span>
+                            <span class="lab">坐标</span>
+                            <span class="val">湖畔老城 · 烟火与诗意并存</span>
+                        </div>
+                        <div class="tag-row">
+                            <span class="mini-tag">🎨 手绘</span>
+                            <span class="mini-tag">🎬 迷影</span>
+                            <span class="mini-tag">🎵 爱乐</span>
+                            <span class="mini-tag">🧘 冥想</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== 右栏：主内容 ===== -->
+                <div class="right-panel">
+                    <!-- 姓名 -->
+                    <div class="name-block">
+                        <h1 class="name">阿 楠</h1>
+                        <div class="name-sub">
+                            <span class="line"></span>
+                            <span class="en">À Nán · Monet's Pond</span>
+                            <span class="line"></span>
+                        </div>
+                    </div>
+
+                    <!-- 座右铭 -->
+                    <div class="motto-box">
+                        <span class="q-l">"</span>
+                        <div class="motto-text">你不妨大胆一些</div>
+                        <span class="q-r">"</span>
+                    </div>
+
+                    <!-- 关于我 -->
+                    <div>
+                        <div class="sec-head">
+                            <span class="bar"></span>
+                            <span class="txt">关 于 我</span>
+                            <span class="dot"></span>
+                        </div>
+                        <p class="intro-paragraph">
+                            你好，我是阿楠。如莫奈笔下的<span class="hl">一池睡莲</span>——<br>
+                            在画室里用<span class="wm">画笔</span>捕捉光影瞬息，也总沉溺于<span class="hl">电影与音乐</span>构筑的世界；<br>
+                            享受独处时以<span class="wm">冥想</span>与自己对话，却也珍惜朋友小聚时的热闹烟火。<br>
+                            于我，沉静是池水，热烈是花开，都是值得落笔画下的风景。
+                        </p>
+                    </div>
+
+                    <!-- 兴趣爱好 -->
+                    <div>
+                        <div class="sec-head">
+                            <span class="bar"></span>
+                            <span class="txt">兴 趣 栈</span>
+                            <span class="dot"></span>
+                        </div>
+                        <div class="hobbies-grid">
+                            <div class="hobby-tag"><span class="ico">🎨</span>绘画创作</div>
+                            <div class="hobby-tag"><span class="ico">🎬</span>独立电影</div>
+                            <div class="hobby-tag"><span class="ico">🎵</span>后摇民谣</div>
+                            <div class="hobby-tag"><span class="ico">🧘</span>正念冥想</div>
+                            <div class="hobby-tag"><span class="ico">🌿</span>独处观心</div>
+                            <div class="hobby-tag"><span class="ico">🎉</span>密友小聚</div>
+                        </div>
+                    </div>
+
+                    <!-- 合并：按钮区（左） + Q版小阿楠（右），紧凑同一行消除左边空白 -->
+                    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 12px; gap: 12px;">
+                        <!-- 左侧：按钮区 -->
+                        <div class="actions" style="padding-top: 0; margin: 0;">
+                            <button class="btn btn-primary" id="greetBtn">
+                                <span>👋</span>
+                                <span>打个招呼</span>
+                            </button>
+                            <button class="btn btn-secondary" id="surpriseBtn">
+                                <span>✨</span>
+                                <span>小惊喜</span>
+                            </button>
+                            <button class="btn btn-theme" id="themeBtn" title="切换日夜模式">🌙</button>
+                        </div>
+                        <!-- 右侧：Q版小阿楠，顶气泡弹出不遮挡 -->
+                        <div>
+                            <div class="chibi-wrap chibi-inline" id="chibiNan" title="点我互动呀~" style="position: relative; right: auto; bottom: auto; z-index: 5; width: 78px; height: 98px; animation-duration: 3.2s;">
+                                <div class="chibi-bubble chibi-bubble-inner" id="chibiBubble" style="right: auto; left: 50%; transform: translate(-50%, 12px) scale(0.9); bottom: 102%; min-width: 124px; max-width: 180px;">嗨～点我！</div>
+                                <div class="chibi-pop" id="chibiPop">💗</div>
+                                <svg viewBox="0 0 96 120" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+                                    <defs>
+                                        <radialGradient id="chibiAura2" cx="50%" cy="58%">
+                                            <stop offset="0%" stop-color="#fff6e6" stop-opacity="0.85"/>
+                                            <stop offset="65%" stop-color="#e8e0c8" stop-opacity="0.3"/>
+                                            <stop offset="100%" stop-color="transparent"/>
+                                        </radialGradient>
+                                        <radialGradient id="chibiHead2" cx="50%" cy="42%">
+                                            <stop offset="0%" stop-color="#f8e2c8"/>
+                                            <stop offset="62%" stop-color="#ecc4a6"/>
+                                            <stop offset="100%" stop-color="#caa084"/>
+                                        </radialGradient>
+                                        <linearGradient id="chibiHair2" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#5a4430"/>
+                                            <stop offset="100%" stop-color="#2e2014"/>
+                                        </linearGradient>
+                                        <linearGradient id="chibiCardigan2" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#9ec0a8"/>
+                                            <stop offset="100%" stop-color="#6a927a"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <ellipse cx="48" cy="68" rx="44" ry="48" fill="url(#chibiAura2)"/>
+                                    <rect x="34" y="100" width="10" height="14" rx="5" fill="#5a3e28"/>
+                                    <rect x="52" y="100" width="10" height="14" rx="5" fill="#5a3e28"/>
+                                    <path d="M 22,82 L 22,64 Q 22,52 34,48 L 34,48 Q 42,46 48,46 Q 54,46 62,48 L 62,48 Q 74,52 74,64 L 74,82 Z" fill="url(#chibiCardigan2)" stroke="#4e785c" stroke-width="0.8"/>
+                                    <path d="M 40,48 L 48,62 L 56,48 Q 52,56 48,58 Q 44,56 40,48 Z" fill="#f2ecdc" stroke="#a8a090" stroke-width="0.6"/>
+                                    <circle cx="48" cy="72" r="1.7" fill="#5a3e28"/>
+                                    <circle cx="22" cy="72" r="4.2" fill="url(#chibiHead2)" stroke="#a87858" stroke-width="0.5"/>
+                                    <circle cx="74" cy="72" r="4.2" fill="url(#chibiHead2)" stroke="#a87858" stroke-width="0.5"/>
+                                    <circle cx="48" cy="34" r="25" fill="url(#chibiHead2)"/>
+                                    <path d="M 26,32 Q 24,52 38,56" stroke="#a87858" stroke-width="1" fill="none" opacity="0.28"/>
+                                    <path d="M 70,32 Q 72,52 58,56" stroke="#a87858" stroke-width="1" fill="none" opacity="0.28"/>
+                                    <path d="M 22,28 Q 20,10 36,4 Q 48,-2 60,4 Q 76,10 74,28 Q 74,30 72,28 Q 66,18 48,16 Q 30,18 24,28 Q 22,28 22,28 Z" fill="url(#chibiHair2)"/>
+                                    <ellipse class="chibi-cheek" cx="32" cy="40" rx="4.2" ry="2.8" fill="#f0a0a8" opacity="0"/>
+                                    <ellipse class="chibi-cheek" cx="64" cy="40" rx="4.2" ry="2.8" fill="#f0a0a8" opacity="0"/>
+                                    <circle class="chibi-eye-left"  cx="38" cy="34" r="3.4" fill="#3a2410"/>
+                                    <circle class="chibi-eye-right" cx="58" cy="34" r="3.4" fill="#3a2410"/>
+                                    <circle cx="37" cy="33" r="1.1" fill="#fff8ee"/>
+                                    <circle cx="57" cy="33" r="1.1" fill="#fff8ee"/>
+                                    <path d="M 44,43 Q 48,47 52,43" stroke="#7e4a3c" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+                                    <path d="M 24,26 Q 26,14 38,12 Q 44,12 44,22 Q 42,26 38,26 Q 30,26 24,26 Z" fill="url(#chibiHair2)"/>
+                                    <path d="M 52,12 Q 64,12 72,22 Q 72,26 68,28 Q 60,28 56,26 Q 52,22 52,12 Z" fill="url(#chibiHair2)"/>
+                                    <path d="M 48,-2 Q 46,-10 50,-14 Q 54,-10 52,-2 Z" fill="url(#chibiHair2)"/>
+                                    <path d="M 48,2 Q 46,-6 50,-10" stroke="#1e1008" stroke-width="0.5" fill="none" opacity="0.55"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 弹窗 -->
+    <div class="modal-mask" id="modalMask">
+        <div class="modal-box">
+            <div class="modal-ico" id="mIco">🪷</div>
+            <h2 class="modal-title" id="mTitle">你好呀~</h2>
+            <p class="modal-text" id="mText">愿这一池睡莲，带给你片刻的宁静与温柔~</p>
+            <button class="modal-close-btn" id="mClose">好的 ˘ᵕ˘</button>
+        </div>
+    </div>
+
+    <script>
+        // 主题切换
+        const themeBtn = document.getElementById('themeBtn');
+        const body = document.body;
+        const savedTheme = localStorage.getItem('anan-theme');
+        if (savedTheme === 'dark') {
+            body.classList.add('dark-mode');
+            themeBtn.textContent = '☀️';
+        }
+        themeBtn.addEventListener('click', function() {
+            body.classList.toggle('dark-mode');
+            themeBtn.textContent = body.classList.contains('dark-mode') ? '☀️' : '🌙';
+            localStorage.setItem('anan-theme', body.classList.contains('dark-mode') ? 'dark' : 'light');
+        });
+
+        // 弹窗控制
+        const mask = document.getElementById('modalMask');
+        const mIco = document.getElementById('mIco');
+        const mTitle = document.getElementById('mTitle');
+        const mText = document.getElementById('mText');
+        const mClose = document.getElementById('mClose');
+
+        function openModal(ico, title, text) {
+            mIco.textContent = ico;
+            mTitle.textContent = title;
+            mText.textContent = text;
+            mask.classList.add('active');
+        }
+        function closeModal() { mask.classList.remove('active'); }
+
+        mClose.addEventListener('click', closeModal);
+        mask.addEventListener('click', function(e) { if (e.target === mask) closeModal(); });
+
+        // 打招呼（6条循环，连点无限次正常）
+        const greetBtn = document.getElementById('greetBtn');
+        const greetings = [
+            ['🪷', '你好呀~', '愿这一池睡莲，带给你片刻的宁静与温柔。'],
+            ['🌸', '又见面啦', '每一次相遇，都是睡莲悄然绽放的瞬间。'],
+            ['🍵', '来喝杯茶吧', '在光影与色彩里，慢慢品味生活的味道。'],
+            ['🎵', '来听一曲？', '让旋律如池水般，轻轻荡漾在心间。'],
+            ['🌿', '绿意在心间', '愿你如叶片般舒展，自由而安然。'],
+            ['🌅', '晨曦微露', '新的一天，就像睡莲初绽，充满希望。']
+        ];
+        let gIdx = 0;
+        greetBtn.addEventListener('click', function() {
+            const g = greetings[gIdx % greetings.length];
+            openModal(g[0], g[1], g[2]);
+            gIdx++;
+        });
+
+        // 小惊喜（10条循环，连点三下仍正常）
+        const surpriseBtn = document.getElementById('surpriseBtn');
+        const suprises = [
+            ['✨', '今日运势', '睡莲盛开·大吉！邂逅美好的好时机~'],
+            ['🎁', '心意小礼', '愿这份色彩，点亮你今日的好心情！'],
+            ['🍀', '四叶草祝福', '好运如睡莲叶片，片片漂向你~'],
+            ['🌙', '月光温柔', '月光如池水，愿你安然入梦。'],
+            ['💫', '魔法时刻', '呼~ 所有烦恼化作水波散去啦！'],
+            ['🎨', '送你一笔', '用莫奈的色彩，画你今日的微笑~'],
+            ['🌊', '水波荡漾', '让心像池水一样，柔软而坚定。'],
+            ['☀️', '阳光正好', '阳光洒在水面，金色涟漪为你绽放！'],
+            ['🪻', '紫意浪漫', '愿你的日子如紫睡莲，优雅而从容。'],
+            ['🍑', '桃花粉粉', '粉粉的心情，甜甜的一天~']
+        ];
+        let sIdx = 0;
+        surpriseBtn.addEventListener('click', function() {
+            const s = suprises[sIdx % suprises.length];
+            openModal(s[0], s[1], s[2]);
+            sIdx++;
+        });
+
+        // 爱好标签点击动画
+        document.querySelectorAll('.hobby-tag').forEach(function(t) {
+            t.addEventListener('click', function() {
+                this.style.transform = 'scale(0.92) rotate(-1deg)';
+                setTimeout(() => { this.style.transform = ''; }, 160);
+            });
+        });
+
+        // ========== Q版小阿楠 · 互动逻辑 ==========
+        (function() {
+            const nan   = document.getElementById('chibiNan');
+            const bub   = document.getElementById('chibiBubble');
+            const pop   = document.getElementById('chibiPop');
+            if (!nan || !bub || !pop) return;
+
+            let clickCount = 0;
+            let bubbleTimer = null;
+
+            // 互动文案池（与大名片风格一致）
+            const quotes = [
+                '嗨嗨～我是小阿楠！',
+                '你好呀～今天心情好不好？',
+                '要一起画画吗？🖌️',
+                '最近看了一部超棒的电影！',
+                '听首后摇放松一下吧～',
+                '嘘…我在冥想哦🧘',
+                '独处的时候，世界特别安静。',
+                '朋友小聚，最开心啦！',
+                '愿你如睡莲，温柔又坚定🪷',
+                '嘻嘻，被你抓到啦˘ᵕ˘',
+                '再点我？要害羞啦！',
+                '你不妨大胆一些呀…',
+                '我 I 人，但欢迎你戳我！',
+                '加油加油，今天也要开心！',
+                '风从睡莲池吹过，好舒服～'
+            ];
+            // 不同特殊效果的小符号
+            const popIcons = ['💗', '✨', '🪷', '🎨', '🎬', '🎵', '🍀', '🌿', '☀️', '🌸'];
+
+            nan.addEventListener('click', function(e) {
+                e.stopPropagation();
+                clickCount++;
+
+                // 1) 跳跃动画（重新触发）
+                nan.classList.remove('jump');
+                void nan.offsetWidth; // 强制reflow
+                nan.classList.add('jump');
+                setTimeout(() => nan.classList.remove('jump'), 600);
+
+                // 2) 害羞表情：每5次触发一次（持续1.4秒）
+                if (clickCount % 5 === 0) {
+                    nan.classList.add('shy');
+                    setTimeout(() => nan.classList.remove('shy'), 1400);
+                }
+
+                // 3) 飘出符号：偶数次 → 爱心/花；奇数次 → 兴趣符号
+                pop.textContent = clickCount % 2 === 0
+                    ? popIcons[clickCount % 5]                // 💗🪷🌸✨🍀
+                    : popIcons[5 + (clickCount % 5)];         // 🎨🎬🎵🌿☀️
+                pop.classList.remove('anim');
+                void pop.offsetWidth;
+                pop.classList.add('anim');
+
+                // 4) 气泡文案（第3次之后开始出现更有趣的文案）
+                let text;
+                if (clickCount === 1) text = '呀！你点到我啦～';
+                else if (clickCount === 3) text = '又见面！戳一下=打个招呼 ✋';
+                else if (clickCount === 5) text = '讨厌啦，人家害羞⁄(⁄ ⁄•⁄ω⁄•⁄ ⁄)⁄';
+                else if (clickCount === 8) text = '第八次啦！我们是好朋友！💗';
+                else if (clickCount >= 12 && clickCount % 12 === 0) text = '好爱你哦！一直陪我聊天～🥰';
+                else text = quotes[(clickCount + 2) % quotes.length];
+
+                bub.textContent = text;
+                bub.classList.add('show');
+                if (bubbleTimer) clearTimeout(bubbleTimer);
+                bubbleTimer = setTimeout(() => bub.classList.remove('show'), 2100);
+            });
+
+            // 初始化：3秒后自动打个招呼
+            setTimeout(() => {
+                bub.textContent = '嗨～我住在这里哦，点我互动！';
+                bub.classList.add('show');
+                setTimeout(() => bub.classList.remove('show'), 2600);
+            }, 2200);
+        })();
+
+        // 防止页面滚动
+        document.addEventListener('touchmove', function(e) {
+            if (e.target.closest('.business-card')) return;
+            e.preventDefault();
+        }, { passive: false });
+    </script>
+</body>
+</html>
